@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跨年線上交換禮物派對｜2026 倒數開獎</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #0F172A;
+            background-image: 
+                radial-gradient(circle at 20% 10%, rgba(245, 158, 11, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, rgba(225, 29, 72, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(245, 158, 11, 0.08) 0%, transparent 50%);
+            color: #F8FAFC;
+        }
+        .gold-text {
+            background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 50%, #D97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+        .coral-gradient {
+            background: linear-gradient(135deg, #F43F5E 0%, #E11D48 100%);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.72);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+        .countdown-box {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.4);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0F172A; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部公告列 -->
+    <div class="coral-gradient text-white text-xs sm:text-sm py-2 px-4 text-center font-medium tracking-wide shadow-md">
+        <span class="inline-flex items-center gap-1.5 flex-wrap justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-200"></i>
+            2026 跨年交換禮物：預算 <span class="font-bold text-amber-200 underline underline-offset-2">150 ~ 300 元</span>，每人限填一次，將於 <span class="font-bold text-amber-200">12/31 22:00 (台灣時間)</span> 自動開獎！
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-200"></i>
+        </span>
+    </div>
+
+    <!-- 主標題與倒數計時區 -->
+    <header class="pt-8 pb-6 px-4 text-center">
+        <div class="max-w-4xl mx-auto">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl gold-gradient text-slate-950 shadow-lg shadow-amber-500/20 mb-4 animate-float">
+                <i data-lucide="gift" class="w-9 h-9"></i>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight mb-2 gold-text">
+                跨年線上交換禮物派對
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-6">
+                填寫你的暱稱與準備的禮物。時間一到系統將自動執行<span class="text-amber-400 font-bold">錯排配對</span>（保證不抽到自己），點擊你的名字就能揭曉驚喜！
+            </p>
+
+            <!-- 倒數計時器 -->
+            <div class="glass-card rounded-3xl p-4 sm:p-6 max-w-2xl mx-auto mb-4 border-amber-500/30">
+                <div class="flex items-center justify-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-widest mb-3">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span id="countdownTitle">距離 2026/12/31 22:00:00 自動開獎還剩</span>
+                </div>
+                <div id="countdownGrid" class="grid grid-cols-4 gap-2 sm:gap-4">
+                    <div class="countdown-box rounded-2xl py-3 px-2">
+                        <div id="cdDays" class="text-2xl sm:text-4xl font-black text-white tabular-nums">--</div>
+                        <div class="text-[11px] sm:text-xs text-slate-400 font-medium mt-1">天</div>
+                    </div>
+                    <div class="countdown-box rounded-2xl py-3 px-2">
+                        <div id="cdHours" class="text-2xl sm:text-4xl font-black text-white tabular-nums">--</div>
+                        <div class="text-[11px] sm:text-xs text-slate-400 font-medium mt-1">時</div>
+                    </div>
+                    <div class="countdown-box rounded-2xl py-3 px-2">
+                        <div id="cdMinutes" class="text-2xl sm:text-4xl font-black text-white tabular-nums">--</div>
+                        <div class="text-[11px] sm:text-xs text-slate-400 font-medium mt-1">分</div>
+                    </div>
+                    <div class="countdown-box rounded-2xl py-3 px-2">
+                        <div id="cdSeconds" class="text-2xl sm:text-4xl font-black text-amber-400 tabular-nums">--</div>
+                        <div class="text-[11px] sm:text-xs text-slate-400 font-medium mt-1">秒</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 連線狀態標籤 -->
+            <div class="inline-flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3 py-1 rounded-full text-xs font-medium text-slate-300 shadow-sm">
+                <span id="connDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="connText">正在連線至跨年派對房間...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 pb-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- 左側：參加登記表單 -->
+            <section class="lg:col-span-5 glass-card rounded-3xl p-6">
+                <div class="flex items-center justify-between mb-5">
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="pen-line" class="w-5 h-5 text-amber-400"></i>
+                        登記交換禮物
+                    </h2>
+                    <span class="text-xs font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full border border-amber-500/30">
+                        150 ~ 300 元
+                    </span>
+                </div>
+
+                <form id="giftForm" class="space-y-4">
+                    <div>
+                        <label for="nickname" class="block text-sm font-bold text-slate-200 mb-1">
+                            你的暱稱 <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="nickname" required maxlength="20"
+                            placeholder="例如：跨年小精靈、小明"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-600 bg-slate-900/70 text-white placeholder-slate-500 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        <p id="nicknameError" class="hidden mt-1.5 text-xs font-bold text-rose-400 flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                            <span>此暱稱已登記過，每人限填一次！</span>
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-sm font-bold text-slate-200 mb-1">
+                            電子郵件 <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="email" id="email" required maxlength="80"
+                            placeholder="例如：name@example.com"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-600 bg-slate-900/70 text-white placeholder-slate-500 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        <p id="emailError" class="hidden mt-1.5 text-xs font-bold text-rose-400 flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                            <span id="emailErrorText">請輸入有效的電子郵件格式！</span>
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="giftName" class="block text-sm font-bold text-slate-200 mb-1">
+                            準備的禮物名稱 <span class="text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="giftName" required maxlength="40"
+                            placeholder="例如：香氛蠟燭、保溫杯"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-600 bg-slate-900/70 text-white placeholder-slate-500 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    </div>
+
+                    <div>
+                        <label for="giftPrice" class="block text-sm font-bold text-slate-200 mb-1">
+                            禮物價格（新台幣） <span class="text-rose-400">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">NT$</span>
+                            <input type="number" id="giftPrice" required min="1" max="9999"
+                                placeholder="請輸入 150 ~ 300"
+                                class="w-full pl-12 pr-4 py-2.5 rounded-xl border border-slate-600 bg-slate-900/70 text-white placeholder-slate-500 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        </div>
+                        <p id="priceError" class="hidden mt-1.5 text-xs font-bold text-rose-400 flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                            <span>價格必須介於 150 ~ 300 元之間！</span>
+                        </p>
+                    </div>
+
+                    <button type="submit" id="submitBtn"
+                        class="w-full py-3 rounded-xl coral-gradient text-white font-bold shadow-lg shadow-rose-600/20 hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-amber-200"></i>
+                        加入跨年交換名單
+                    </button>
+                </form>
+
+                <!-- 已登記鎖定提示 -->
+                <div id="alreadySubmittedNotice" class="hidden mt-4 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-sm font-medium flex items-start gap-2.5">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5 text-emerald-400"></i>
+                    <div>
+                        <p class="font-bold text-emerald-300">你已完成登記，請等待 12/31 22:00 自動開獎</p>
+                        <p class="text-xs text-emerald-200/80 mt-1" id="submittedNicknameText"></p>
+                    </div>
+                </div>
+
+                <!-- 開獎後鎖定提示 -->
+                <div id="lockedNotice" class="hidden mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs font-medium flex items-start gap-2">
+                    <i data-lucide="lock" class="w-4 h-4 shrink-0 mt-0.5 text-amber-400"></i>
+                    <span>已完成開獎配對，登記已截止！</span>
+                </div>
+            </section>
+
+            <!-- 右側：參加者名單 & 狀態區 -->
+            <section class="lg:col-span-7 space-y-5">
+
+                <!-- 狀態列 -->
+                <div class="glass-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl gold-gradient text-slate-950 flex items-center justify-center font-black text-xl shadow-md" id="participantCount">
+                            0
+                        </div>
+                        <div>
+                        <h3 class="font-bold text-white">已登記參加者</h3>
+                        <p class="text-xs text-slate-400" id="statusSubtext">至少需要 2 位參加者才能自動開獎</p>
+                    </div>
+                </div>
+            </div>
+
+                <!-- 開獎完成橫幅 -->
+                <div id="resultBanner" class="hidden rounded-3xl p-6 text-white shadow-xl animate-pop border border-amber-400/40" style="background: linear-gradient(135deg, rgba(225,29,72,0.85) 0%, rgba(217,119,6,0.85) 100%);">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 bg-white/20 px-2.5 py-0.5 rounded-full text-xs font-bold mb-2">
+                                <i data-lucide="party-popper" class="w-3.5 h-3.5 text-amber-200"></i>
+                                配對已完成！
+                            </div>
+                            <h3 class="text-xl font-black">已開獎！點擊自己的名字查看抽到的對象與禮物</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 參加者列表 -->
+                <div id="participantList" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- 動態渲染 -->
+                </div>
+
+                <!-- 空狀態 -->
+                <div id="emptyState" class="glass-card rounded-3xl p-10 text-center border-2 border-dashed border-slate-700">
+                    <div class="w-14 h-14 mx-auto rounded-full bg-slate-800 flex items-center justify-center text-amber-400 mb-3">
+                        <i data-lucide="users" class="w-7 h-7"></i>
+                    </div>
+                    <h4 class="font-bold text-slate-200 mb-1">目前還沒有人參加</h4>
+                    <p class="text-xs text-slate-400">趕快在左側登記第一個跨年交換禮物吧！</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="py-6 text-center text-xs text-slate-500">
+        2026 跨年線上交換禮物派對 • Firebase 即時同步
+    </footer>
+
+    <!-- 自訂提示訊息 Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="bg-slate-900/95 border border-amber-500/40 backdrop-blur-md text-white px-5 py-3 rounded-2xl shadow-2xl text-sm font-medium flex items-center gap-2">
+            <span id="toastIcon">🎁</span>
+            <span id="toastMsg">訊息</span>
+        </div>
+    </div>
+
+    <!-- 開獎結果彈窗 Modal -->
+    <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl animate-pop">
+            <div class="coral-gradient p-6 text-center text-white relative">
+                <button id="closeModalBtn" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center mb-3">
+                    <i data-lucide="gift" class="w-9 h-9 text-amber-200"></i>
+                </div>
+                <p class="text-amber-200 text-xs font-bold tracking-wider uppercase mb-1">2026 跨年交換禮物揭曉</p>
+                <h3 class="text-2xl font-black" id="modalGiverTitle">你抽到了...</h3>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="text-center">
+                    <span class="text-xs font-bold text-slate-400">你抽中的對象是</span>
+                    <div class="text-2xl font-black text-amber-400 mt-0.5" id="modalReceiverName">-</div>
+                </div>
+
+                <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300 flex items-center gap-1">
+                            <i data-lucide="package" class="w-4 h-4 text-amber-400"></i>
+                            對方準備的禮物
+                        </span>
+                        <span class="text-xs font-black bg-rose-500/20 text-rose-300 px-2.5 py-0.5 rounded-full border border-rose-500/30" id="modalGiftPrice">
+                            NT$ 0
+                        </span>
+                    </div>
+                    <div class="text-lg font-bold text-white" id="modalGiftName">-</div>
+                </div>
+
+                <button id="confirmModalBtn" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black shadow-md hover:brightness-110 transition">
+                    太棒了，我記住了！
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase & App Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        lucide.createIcons();
+
+        // 目標時間：2026/12/31 22:00:00 (台灣時間 UTC+8)
+        const TARGET_TIME = new Date('2026-12-31T22:00:00+08:00').getTime();
+        const STORAGE_KEY_SUBMITTED = 'gift_exchange_2026_submitted';
+        const STORAGE_KEY_NICKNAME = 'gift_exchange_2026_nickname';
+        const STORAGE_KEY_EMAIL = 'gift_exchange_2026_email';
+
+        // Firebase 設定
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'gift-exchange-2026';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+
+        let app, db, auth;
+        let currentUser = null;
+        let participants = [];
+        let drawState = { isDrawn: false, pairings: {}, updatedAt: 0 };
+        let autoDrawTriggered = false;
+
+        // DOM 元素
+        const connDot = document.getElementById('connDot');
+        const connText = document.getElementById('connText');
+        const giftForm = document.getElementById('giftForm');
+        const nicknameInput = document.getElementById('nickname');
+        const emailInput = document.getElementById('email');
+        const giftNameInput = document.getElementById('giftName');
+        const giftPriceInput = document.getElementById('giftPrice');
+        const nicknameError = document.getElementById('nicknameError');
+        const emailError = document.getElementById('emailError');
+        const emailErrorText = document.getElementById('emailErrorText');
+        const priceError = document.getElementById('priceError');
+        const submitBtn = document.getElementById('submitBtn');
+        const alreadySubmittedNotice = document.getElementById('alreadySubmittedNotice');
+        const submittedNicknameText = document.getElementById('submittedNicknameText');
+        const lockedNotice = document.getElementById('lockedNotice');
+        const participantCount = document.getElementById('participantCount');
+        const statusSubtext = document.getElementById('statusSubtext');
+        const participantList = document.getElementById('participantList');
+        const emptyState = document.getElementById('emptyState');
+        const resultBanner = document.getElementById('resultBanner');
+
+        // 檢查本機是否已登記過
+        function isLocallySubmitted() {
+            try {
+                return localStorage.getItem(STORAGE_KEY_SUBMITTED) === 'true';
+            } catch {
+                return false;
+            }
+        }
+
+        function getLocalNickname() {
+            try {
+                return localStorage.getItem(STORAGE_KEY_NICKNAME) || '';
+            } catch {
+                return '';
+            }
+        }
+
+        function getLocalEmail() {
+            try {
+                return localStorage.getItem(STORAGE_KEY_EMAIL) || '';
+            } catch {
+                return '';
+            }
+        }
+
+        // Email 遮罩函式（例如 ab***@gmail.com）
+        function maskEmail(email) {
+            if (!email || !email.includes('@')) return '***';
+            const [local, domain] = email.split('@');
+            if (local.length <= 2) return local.charAt(0) + '***@' + domain;
+            return local.slice(0, 2) + '***@' + domain;
+        }
+
+        // Toast 通知
+        function showToast(msg, icon = '🎁') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4'), 3200);
+        }
+
+        // 驗證價格 150~300
+        function validatePrice() {
+            const val = parseInt(giftPriceInput.value, 10);
+            if (isNaN(val) || val < 150 || val > 300) {
+                priceError.classList.remove('hidden');
+                giftPriceInput.classList.add('border-rose-500');
+                return false;
+            }
+            priceError.classList.add('hidden');
+            giftPriceInput.classList.remove('border-rose-500');
+            return true;
+        }
+        giftPriceInput.addEventListener('input', () => {
+            if (giftPriceInput.value !== '') validatePrice();
+            else priceError.classList.add('hidden');
+        });
+
+        nicknameInput.addEventListener('input', () => {
+            nicknameError.classList.add('hidden');
+            nicknameInput.classList.remove('border-rose-500');
+        });
+
+        // 即時驗證 Email 格式
+        function validateEmailFormat() {
+            const val = emailInput.value.trim();
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!regex.test(val)) {
+                emailErrorText.textContent = '請輸入有效的電子郵件格式！';
+                emailError.classList.remove('hidden');
+                emailInput.classList.add('border-rose-500');
+                return false;
+            }
+            emailError.classList.add('hidden');
+            emailInput.classList.remove('border-rose-500');
+            return true;
+        }
+        emailInput.addEventListener('input', () => {
+            if (emailInput.value.trim() !== '') validateEmailFormat();
+            else {
+                emailError.classList.add('hidden');
+                emailInput.classList.remove('border-rose-500');
+            }
+        });
+
+        // HTML 跳脫
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // 錯排演算法 (Derangement)：保證沒有人抽到自己
+        function generateDerangement(ids) {
+            const shuffled = [...ids];
+            let valid = false;
+            let attempts = 0;
+            while (!valid && attempts < 1000) {
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                valid = ids.every((id, idx) => id !== shuffled[idx]);
+                attempts++;
+            }
+            if (!valid) {
+                for (let i = 0; i < ids.length; i++) {
+                    shuffled[i] = ids[(i + 1) % ids.length];
+                }
+            }
+            const pairings = {};
+            ids.forEach((giverId, idx) => { pairings[giverId] = shuffled[idx]; });
+            return pairings;
+        }
+
+        // 彩帶動畫
+        function fireConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 120,
+                    spread: 75,
+                    origin: { y: 0.6 },
+                    colors: ['#F59E0B', '#F43F5E', '#FEF08A', '#34D399']
+                });
+            }
+        }
+
+        // 執行自動開獎
+        async function executeAutoDraw() {
+            if (!currentUser || participants.length < 2 || drawState.isDrawn) return;
+            const ids = participants.map(p => p.id);
+            const pairings = generateDerangement(ids);
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'state', 'draw'), {
+                    isDrawn: true,
+                    pairings,
+                    updatedAt: Date.now()
+                });
+                fireConfetti();
+                showToast('時間到！已自動完成跨年交換禮物開獎！', '🥳');
+            } catch (err) {
+                console.error('Auto draw error:', err);
+            }
+        }
+
+        // 倒數計時器
+        function updateCountdown() {
+            const now = Date.now();
+            const diff = TARGET_TIME - now;
+            const titleEl = document.getElementById('countdownTitle');
+
+            if (drawState.isDrawn) {
+                titleEl.textContent = '🎉 交換禮物已完成開獎配對！';
+                document.getElementById('cdDays').textContent = '00';
+                document.getElementById('cdHours').textContent = '00';
+                document.getElementById('cdMinutes').textContent = '00';
+                document.getElementById('cdSeconds').textContent = '00';
+                return;
+            }
+
+            if (diff <= 0) {
+                titleEl.textContent = '⏰ 已達開獎時間！';
+                document.getElementById('cdDays').textContent = '00';
+                document.getElementById('cdHours').textContent = '00';
+                document.getElementById('cdMinutes').textContent = '00';
+                document.getElementById('cdSeconds').textContent = '00';
+                if (!autoDrawTriggered && !drawState.isDrawn && participants.length >= 2 && currentUser) {
+                    autoDrawTriggered = true;
+                    executeAutoDraw();
+                }
+                return;
+            }
+
+            titleEl.textContent = '距離 2026/12/31 22:00:00 自動開獎還剩';
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((diff / (1000 * 60)) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
+            document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+            document.getElementById('cdMinutes').textContent = String(m).padStart(2, '0');
+            document.getElementById('cdSeconds').textContent = String(s).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+
+        // 渲染 UI
+        function renderUI() {
+            const count = participants.length;
+            const isDrawn = drawState.isDrawn;
+            const localSubmitted = isLocallySubmitted();
+            const localNick = getLocalNickname();
+            const localEmail = getLocalEmail();
+            const formDisabled = isDrawn || localSubmitted;
+
+            participantCount.textContent = count;
+
+            // 表單鎖定狀態
+            submitBtn.disabled = formDisabled;
+            nicknameInput.disabled = formDisabled;
+            emailInput.disabled = formDisabled;
+            giftNameInput.disabled = formDisabled;
+            giftPriceInput.disabled = formDisabled;
+
+            if (localSubmitted && !isDrawn) {
+                alreadySubmittedNotice.classList.remove('hidden');
+                const parts = [];
+                if (localNick) parts.push(`暱稱：${localNick}`);
+                if (localEmail) parts.push(`Email：${maskEmail(localEmail)}`);
+                submittedNicknameText.textContent = parts.join(' ｜ ');
+            } else {
+                alreadySubmittedNotice.classList.add('hidden');
+            }
+
+            lockedNotice.classList.toggle('hidden', !isDrawn);
+            resultBanner.classList.toggle('hidden', !isDrawn);
+
+            if (isDrawn) {
+                statusSubtext.textContent = '已開獎！點擊自己的名字查看抽到的對象與禮物';
+            } else if (count < 2) {
+                statusSubtext.textContent = '至少需要 2 位參加者才能自動開獎';
+            } else {
+                statusSubtext.textContent = '人數已達標，等待 12/31 22:00 自動開獎';
+            }
+
+            if (count === 0) {
+                emptyState.classList.remove('hidden');
+                participantList.innerHTML = '';
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            participantList.innerHTML = participants.map(p => {
+                const isMine = (currentUser && p.ownerId === currentUser.uid) ||
+                               (localNick && p.nickname.trim().toLowerCase() === localNick.trim().toLowerCase());
+
+                return `
+                    <div class="glass-card rounded-2xl p-4 border ${isDrawn ? 'border-amber-500/40 hover:border-amber-400 cursor-pointer' : 'border-slate-700'} transition participant-card"
+                         data-id="${p.id}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-xl ${isDrawn ? 'gold-gradient text-slate-950' : 'bg-slate-800 text-amber-400 border border-slate-700'} flex items-center justify-center font-black text-base shrink-0">
+                                    ${escapeHtml(p.nickname.charAt(0).toUpperCase())}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-white truncate flex items-center gap-1.5">
+                                        ${escapeHtml(p.nickname)}
+                                        ${isMine ? '<span class="text-[10px] bg-rose-500/30 text-rose-200 px-1.5 py-0.5 rounded font-bold">我</span>' : ''}
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 truncate flex items-center gap-1 mt-0.5">
+                                        <i data-lucide="mail" class="w-3 h-3 text-amber-400/80 shrink-0"></i>
+                                        ${escapeHtml(maskEmail(p.email))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-2.5 border-t border-slate-700/80 text-xs space-y-2">
+                            ${isDrawn ? `
+                                <div class="pt-1">
+                                    <button type="button" class="open-result-btn w-full py-1.5 rounded-lg gold-gradient text-slate-950 font-black text-[11px] hover:brightness-110 transition" data-giver-id="${p.id}">
+                                        揭曉抽獎結果
+                                    </button>
+                                </div>
+                            ` : `
+                                <div class="text-slate-500 flex items-center gap-1.5">
+                                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                                    禮物內容保密中，將於 12/31 22:00 揭曉
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+
+            // 開獎後點擊卡片或按鈕皆可揭曉
+            if (isDrawn) {
+                document.querySelectorAll('.participant-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        openResultModal(card.dataset.id);
+                    });
+                });
+                document.querySelectorAll('.open-result-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openResultModal(btn.dataset.giverId);
+                    });
+                });
+            }
+        }
+
+        // 開獎彈窗
+        function openResultModal(giverId) {
+            const giver = participants.find(p => p.id === giverId);
+            const receiver = participants.find(p => p.id === drawState.pairings[giverId]);
+            if (!giver || !receiver) return;
+            document.getElementById('modalGiverTitle').textContent = `${giver.nickname} 抽到了...`;
+            document.getElementById('modalReceiverName').textContent = receiver.nickname;
+            document.getElementById('modalGiftName').textContent = receiver.giftName;
+            document.getElementById('modalGiftPrice').textContent = `NT$ ${receiver.price}`;
+            const modal = document.getElementById('resultModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            fireConfetti();
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        document.getElementById('closeModalBtn').addEventListener('click', () => closeModal('resultModal'));
+        document.getElementById('confirmModalBtn').addEventListener('click', () => closeModal('resultModal'));
+
+        // 送出表單
+        giftForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) {
+                showToast('尚未連線完成，請稍候', '⏳');
+                return;
+            }
+            if (drawState.isDrawn) {
+                showToast('已開獎完成，停止登記', '🔒');
+                return;
+            }
+            if (isLocallySubmitted()) {
+                showToast('你已完成登記，每人限填一次！', '⚠️');
+                return;
+            }
+
+            const nickname = nicknameInput.value.trim();
+            const email = emailInput.value.trim();
+            const giftName = giftNameInput.value.trim();
+            const emailOk = validateEmailFormat();
+            const priceOk = validatePrice();
+
+            if (!nickname) {
+                showToast('請輸入暱稱！', '⚠️');
+                return;
+            }
+            if (!emailOk) {
+                showToast('請輸入有效的電子郵件格式！', '⚠️');
+                return;
+            }
+            if (!priceOk) {
+                showToast('價格必須介於 150 ~ 300 元之間！', '⚠️');
+                return;
+            }
+
+            // 檢查 Firebase 現有名單是否有重複暱稱（忽略大小寫與前後空白）
+            const isDuplicateNick = participants.some(
+                p => (p.nickname || '').trim().toLowerCase() === nickname.toLowerCase()
+            );
+            if (isDuplicateNick) {
+                nicknameError.classList.remove('hidden');
+                nicknameInput.classList.add('border-rose-500');
+                showToast('此暱稱已登記過，每人限填一次', '⚠️');
+                return;
+            }
+
+            // 檢查 Firebase 現有名單是否有重複電子郵件（忽略大小寫與前後空白）
+            const isDuplicateEmail = participants.some(
+                p => (p.email || '').trim().toLowerCase() === email.toLowerCase()
+            );
+            if (isDuplicateEmail) {
+                emailErrorText.textContent = '此電子郵件已登記過，每人限填一次！';
+                emailError.classList.remove('hidden');
+                emailInput.classList.add('border-rose-500');
+                showToast('此電子郵件已登記過，每人限填一次', '⚠️');
+                return;
+            }
+
+            const docId = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'participants', docId), {
+                    nickname,
+                    email,
+                    giftName,
+                    price: parseInt(giftPriceInput.value, 10),
+                    ownerId: currentUser.uid,
+                    createdAt: Date.now()
+                });
+
+                // 紀錄本機已送出狀態、暱稱與 Email
+                try {
+                    localStorage.setItem(STORAGE_KEY_SUBMITTED, 'true');
+                    localStorage.setItem(STORAGE_KEY_NICKNAME, nickname);
+                    localStorage.setItem(STORAGE_KEY_EMAIL, email);
+                } catch {}
+
+                giftForm.reset();
+                renderUI();
+                showToast('登記成功！請等待 12/31 22:00 自動開獎', '🎉');
+            } catch (err) {
+                console.error(err);
+                showToast('新增失敗，請稍後再試', '⚠️');
+            }
+        });
+
+        // 初始化 Firebase
+        async function initApp() {
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                connDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                connText.textContent = '已即時連線至跨年派對房間';
+
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'participants'), (snap) => {
+                    const list = [];
+                    snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                    list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    participants = list;
+                    renderUI();
+                }, err => console.error(err));
+
+                onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'state', 'draw'), (snap) => {
+                    drawState = snap.exists() ? snap.data() : { isDrawn: false, pairings: {}, updatedAt: 0 };
+                    renderUI();
+                    updateCountdown();
+                }, err => console.error(err));
+
+                updateCountdown();
+            } catch (err) {
+                console.error(err);
+                connDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                connText.textContent = '連線失敗，請重新整理頁面';
+            }
+        }
+
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
